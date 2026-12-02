@@ -7,7 +7,7 @@ const FOUNDERS = [
     role: "Co-Founder",
     // photo: "/harsh.jpg",   <- put a portrait in /public and uncomment
     accent: "var(--color-amber-2)",
-    tags: ["Chartered Accountant", "CFA Level II", "Investment Banking & Valuation"],
+    tags: ["Chartered Accountant", "CFA Level III", "Investment Banking & Valuation"],
     bio: "Harsh has executed IPOs, convertible note issuances, M&A and private placements across APAC and the US, and has led fixed-income and bank valuation mandates covering portfolios in excess of €1.6bn in the UK and Middle East. His sector depth spans TMT, data centres, telecom and financial services. He began his career in statutory audit, with IFRS and Ind-AS transition work across financial services, manufacturing and consulting clients.",
   },
   {

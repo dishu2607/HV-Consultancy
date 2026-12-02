@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, ArrowUpRight } from "lucide-react";
 import TickingStat from "../components/TickingStat";
@@ -59,7 +60,24 @@ function HeadlineWord({ word, index }) {
   );
 }
 
+/** True on tablet/desktop widths (>= 768px). Updates on resize/rotate. */
+function useIsDesktop() {
+  const query = "(min-width: 768px)";
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : true
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return isDesktop;
+}
+
 export default function Hero() {
+  const isDesktop = useIsDesktop();
+
   return (
     <section
       id="top"
@@ -70,26 +88,49 @@ export default function Hero() {
       {/* ------------------------------------------------------------------ */}
 
       <div className="relative min-h-[92vh] md:min-h-screen overflow-hidden flex items-center">
-        <motion.video
-          className="absolute inset-0 h-full w-full object-cover"
-          src="/hero-bg.mp4"
-          poster="/hero-poster.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          initial={{
-            scale: 1.12,
-          }}
-          animate={{
-            scale: 1,
-          }}
-          transition={{
-            duration: 6,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-        />
+        {/* Desktop/tablet: background video. Phones: a still frame instead,
+            so the video is never downloaded on mobile data. */}
+        {isDesktop ? (
+          <motion.video
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/hero-bg.mp4"
+            poster="/hero-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            initial={{
+              scale: 1.12,
+            }}
+            animate={{
+              scale: 1,
+            }}
+            transition={{
+              duration: 6,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+          />
+        ) : (
+          <motion.img
+            src="/hero-poster.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+            initial={{
+              scale: 1.12,
+              opacity: 0,
+            }}
+            animate={{
+              scale: 1,
+              opacity: 1,
+            }}
+            transition={{
+              duration: 3,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+          />
+        )}
 
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/75 to-ink/25" />
 

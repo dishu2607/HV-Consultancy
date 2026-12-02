@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -1037,12 +1037,47 @@ function AnalyticalBackground({ group }) {
 }
 
 /* ====================================================================== */
+/* MOBILE BACKGROUND                                                      */
+/* Phones get a flat tint that follows the selected group — no artwork,   */
+/* no infinite animations, nothing to slow scrolling down.                */
+/* ====================================================================== */
+
+function MobileBackground({ group }) {
+  const visual = VISUALS[group.id] ?? VISUALS.finance;
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      initial={false}
+      animate={{ backgroundColor: visual.background }}
+      transition={{ duration: 0.5 }}
+    />
+  );
+}
+
+/** True on tablet/desktop widths (>= 768px). Updates on resize/rotate. */
+function useIsDesktop() {
+  const query = "(min-width: 768px)";
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : true
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setIsDesktop(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return isDesktop;
+}
+
+/* ====================================================================== */
 /* SERVICES SECTION                                                       */
 /* ====================================================================== */
 
 export default function Services() {
   const [activeGroup, setActiveGroup] = useState(0);
   const [openService, setOpenService] = useState(0);
+  const isDesktop = useIsDesktop();
 
   const group = PRACTICE_GROUPS[activeGroup];
 
@@ -1064,7 +1099,11 @@ export default function Services() {
       {/* Dynamic background                                             */}
       {/* ============================================================ */}
 
-      <AnalyticalBackground group={group} />
+      {isDesktop ? (
+        <AnalyticalBackground group={group} />
+      ) : (
+        <MobileBackground group={group} />
+      )}
 
       {/* ============================================================ */}
       {/* Main content                                                   */}
@@ -1080,7 +1119,7 @@ export default function Services() {
             {SERVICE_COUNT} services, four practice groups, one firm.
           </h2>
 
-          <p className="text-graphite/90 max-w-2xl mb-10 leading-relaxed font-semibold">
+          <p className="text-graphite/90 max-w-2xl mb-7 md:mb-10 leading-relaxed font-semibold">
             Organised the way the Big Four and every established KPO organise
             — by the discipline being practised. Pick a group, then a service,
             to see exactly what you get back.
@@ -1099,7 +1138,7 @@ export default function Services() {
                 onValueChange={selectGroup}
                 className="mb-5"
               >
-                <TabsList>
+                <TabsList className="grid grid-cols-2 w-full gap-2 md:inline-flex md:w-fit md:gap-1.5">
                   {PRACTICE_GROUPS.map((g) => {
                     const isActive = g.id === group.id;
 
@@ -1108,7 +1147,7 @@ export default function Services() {
                         key={g.id}
                         value={g.id}
                         className={
-                          "isolate font-semibold " +
+                          "isolate font-semibold justify-center text-xs px-3 py-2.5 md:justify-start md:text-sm md:px-4 md:py-2 " +
                           (isActive
                             ? "border-transparent text-paper"
                             : "border-rule bg-white/90 text-graphite/85 hover:text-graphite hover:border-graphite/40")
@@ -1141,7 +1180,7 @@ export default function Services() {
                         {g.short}
 
                         <span
-                          className={`font-mono font-semibold text-[11px] ${
+                          className={`hidden md:inline font-mono font-semibold text-[11px] ${
                             isActive
                               ? "text-paper/90"
                               : "text-graphite/75"
@@ -1189,7 +1228,7 @@ export default function Services() {
               {/* Service accordion card                                 */}
               {/* ====================================================== */}
 
-              <div className="rounded-2xl border border-rule bg-white/95 backdrop-blur-sm overflow-hidden shadow-[0_18px_44px_-28px_rgba(15,26,40,0.35)]">
+              <div className="rounded-2xl border border-rule bg-white md:bg-white/95 md:backdrop-blur-sm overflow-hidden shadow-[0_18px_44px_-28px_rgba(15,26,40,0.35)]">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={group.id}
@@ -1312,12 +1351,12 @@ export default function Services() {
                                 }}
                                 className="overflow-hidden"
                               >
-                                <div className="px-5 md:px-7 pb-6 pt-1 grid md:grid-cols-[1.4fr_1fr] gap-6">
+                                <div className="px-5 md:px-7 pb-6 pt-1 grid md:grid-cols-[1.4fr_1fr] gap-4 md:gap-6">
                                   <p className="text-[15px] text-graphite leading-relaxed font-medium">
                                     {s.what}
                                   </p>
 
-                                  <div className="md:border-l md:border-rule md:pl-6">
+                                  <div className="border-t border-rule pt-4 md:border-t-0 md:pt-0 md:border-l md:pl-6">
                                     <div className="flex items-start gap-2 text-sm text-graphite leading-relaxed font-medium">
                                       <FileOutput
                                         size={13}
